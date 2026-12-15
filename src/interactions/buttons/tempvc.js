@@ -15,7 +15,7 @@ export default {
       return interaction.reply({ content: '❌ Зөвхөн сувгийн эзэн удирдах боломжтой.', flags: MessageFlags.Ephemeral });
     }
 
-    if (action === 'rename' || action === 'limit' || action === 'kick') {
+    if (action === 'rename' || action === 'limit' || action === 'kick' || action === 'add') {
       const modal = new ModalBuilder()
         .setCustomId(`tempvc_modal:${action}:${channelId}`)
         .setTitle(action === 'rename' ? 'Voice нэр солих' : action === 'limit' ? 'Хүний тоо тохируулах' : 'Хүн гаргах');
