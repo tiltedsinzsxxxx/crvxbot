@@ -1,4 +1,4 @@
-import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, MessageFlags } from 'discord.js';
 import { getTemporaryChannelInfo, getJoinToCreateConfig, saveJoinToCreateConfig } from '../../utils/database.js';
 
 export default {
@@ -18,10 +18,10 @@ export default {
     if (action === 'rename' || action === 'limit' || action === 'kick' || action === 'add') {
       const modal = new ModalBuilder()
         .setCustomId(`tempvc_modal:${action}:${channelId}`)
-        .setTitle(action === 'rename' ? 'Voice нэр солих' : action === 'limit' ? 'Хүний тоо тохируулах' : 'Хүн гаргах');
+        .setTitle(action === 'rename' ? 'Voice нэр солих' : action === 'limit' ? 'Хүний тоо тохируулах' : action === 'add' ? 'Хүн оруулах' : 'Хүн гаргах');
       const input = new TextInputBuilder()
         .setCustomId('value')
-        .setLabel(action === 'rename' ? 'Шинэ сувгийн нэр' : action === 'limit' ? 'Хүний тоо (0 = хязгааргүй)' : 'Гаргах хүний ID')
+        .setLabel(action === 'rename' ? 'Шинэ сувгийн нэр' : action === 'limit' ? 'Хүний тоо (0 = хязгааргүй)' : action === 'add' ? 'Оруулах хүний ID' : 'Гаргах хүний ID')
         .setStyle(TextInputStyle.Short)
         .setRequired(true)
         .setMaxLength(action === 'rename' ? 90 : 25);
