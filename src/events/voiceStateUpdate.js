@@ -243,7 +243,10 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                     new ButtonBuilder().setCustomId(`tempvc:transfer:${tempChannel.id}`).setLabel('👑 Эзэн болох').setStyle(ButtonStyle.Success),
                     new ButtonBuilder().setCustomId(`tempvc:kick:${tempChannel.id}`).setLabel('🚫 Хүн гаргах').setStyle(ButtonStyle.Danger)
                 );
-                const panelMessage = await tempChannel.send({ embeds: [panel], components: [row1, row2] }).catch(error => {
+                const row3 = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder().setCustomId(`tempvc:add:${tempChannel.id}`).setLabel('✅ Хүн оруулах').setStyle(ButtonStyle.Success)
+                );
+                const panelMessage = await tempChannel.send({ embeds: [panel], components: [row1, row2, row3] }).catch(error => {
                     logger.warn(`Could not post TempVC controls in voice chat ${tempChannel.id}: ${error.message}`);
                     return null;
                 });
