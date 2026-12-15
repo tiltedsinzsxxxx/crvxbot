@@ -12,7 +12,7 @@ export default {
     const value = interaction.fields.getTextInputValue('value').trim();
 
     if (action === 'rename') {
-      const name = value.replace(/[\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').slice(0, 100);
+      const name = value.replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ').slice(0, 100);
       if (!name) return interaction.reply({ content: '❌ Нэр хоосон байж болохгүй.', flags: MessageFlags.Ephemeral });
       await channel.setName(name);
     } else if (action === 'limit') {
