@@ -19,6 +19,11 @@ export default {
       const limit = Number(value);
       if (!Number.isInteger(limit) || limit < 0 || limit > 99) return interaction.reply({ content: '❌ 0–99 хооронд тоо оруулна уу.', flags: MessageFlags.Ephemeral });
       await channel.setUserLimit(limit);
+    } else if (action === 'add') {
+      const targetId = value.replace(/[<@!>]/g, '');
+      const member = await interaction.guild.members.fetch(targetId).catch(() => null);
+      if (!member) return interaction.reply({ content: '❌ Гишүүн олдсонгүй.', flags: MessageFlags.Ephemeral });
+      await channel.permissionOverwrites.edit(member.id, { ViewChannel: true, Connect: true, Speak: true });
     } else if (action === 'kick') {
       const targetId = value.replace(/[<@!>]/g, '');
       const member = await interaction.guild.members.fetch(targetId).catch(() => null);
