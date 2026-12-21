@@ -1,9 +1,9 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
-import { fragmnConfig } from '../../config/fragmn.js';
+import { cruxnoirConfig } from '../../config/fragmn.js';
 
 function buildWebsiteEmbed() {
   return new EmbedBuilder()
-    .setColor(fragmnConfig.accentColor)
+    .setColor(cruxnoirConfig.accentColor)
     .setTitle('🌐 CruxNoir')
     .setDescription('CruxNoir community-ийн танилцуулга. Вебсайт болон invite холбоосууд шинэчлэгдэж байна.')
     .setFooter({ text: 'CruxNoir' })
