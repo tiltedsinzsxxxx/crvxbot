@@ -86,7 +86,11 @@ class TitanBot extends Client {
       await this.loadHandlers();
       startupLog('Handlers loaded');
 
-      initializeMusic(this);
+      if (config.features?.music !== false) {
+        initializeMusic(this);
+      } else {
+        startupLog('Music service disabled.');
+      }
       
       startupLog('Logging into Discord...');
       await this.login(this.config.bot.token);
