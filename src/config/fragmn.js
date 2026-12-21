@@ -4,16 +4,16 @@ const readPrice = (key, fallback) => {
 };
 
 export const fragmnConfig = Object.freeze({
-  name: process.env.FRAGMN_NAME || 'FRAG.MN',
-  tagline: process.env.FRAGMN_TAGLINE || 'Монголын Counter Strike-2 Community',
-  inviteUrl: process.env.FRAGMN_INVITE_URL || 'https://discord.gg/fragmn',
-  websiteUrl: process.env.FRAGMN_WEBSITE_URL || null,
-  accentColor: Number.parseInt((process.env.FRAGMN_COLOR || '#E53935').replace('#', ''), 16),
-  timezone: process.env.FRAGMN_TIMEZONE || 'Asia/Ulaanbaatar',
+  name: process.env.CRUXNOIR_NAME || 'CruxNoir',
+  tagline: process.env.CRUXNOIR_TAGLINE || 'Монголын Counter Strike-2 Community',
+  inviteUrl: process.env.CRUXNOIR_INVITE_URL || null,
+  websiteUrl: process.env.CRUXNOIR_WEBSITE_URL || null,
+  accentColor: Number.parseInt((process.env.CRUXNOIR_COLOR || '#E53935').replace('#', ''), 16),
+  timezone: process.env.CRUXNOIR_TIMEZONE || 'Asia/Ulaanbaatar',
   vipPackages: Object.freeze({
-    vip: { name: 'VIP', price: readPrice('FRAGMN_VIP_PRICE', 350000), roleId: process.env.FRAGMN_VIP_ROLE_ID || null },
-    noble: { name: 'EMPEROR', price: readPrice('FRAGMN_NOBLE_PRICE', 20000), roleId: process.env.FRAGMN_NOBLE_ROLE_ID || null },
-    boss: { name: 'BOSS', price: readPrice('FRAGMN_BOSS_PRICE', 30000), roleId: process.env.FRAGMN_BOSS_ROLE_ID || null },
+    vip: { name: 'VIP', price: readPrice('CRUXNOIR_VIP_PRICE', 350000), roleId: process.env.CRUXNOIR_VIP_ROLE_ID || null },
+    noble: { name: 'EMPEROR', price: readPrice('CRUXNOIR_NOBLE_PRICE', 20000), roleId: process.env.CRUXNOIR_NOBLE_ROLE_ID || null },
+    boss: { name: 'BOSS', price: readPrice('CRUXNOIR_BOSS_PRICE', 30000), roleId: process.env.CRUXNOIR_BOSS_ROLE_ID || null },
   }),
 });
 export const mnNumber = (value) => new Intl.NumberFormat('mn-MN').format(Number(value) || 0);
