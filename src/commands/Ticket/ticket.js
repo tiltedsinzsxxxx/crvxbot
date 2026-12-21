@@ -209,6 +209,16 @@ export default {
             const refreshed = [];
             const failed = [];
 
+            // Persist the current menu choices so ticket creation resolves the selected type correctly.
+            guildConfig.ticketTypes = DEFAULT_TICKET_TYPES;
+            if (Array.isArray(guildConfig.ticketPanels)) {
+                guildConfig.ticketPanels = guildConfig.ticketPanels.map((panel) => ({
+                    ...panel,
+                    ticketTypes: DEFAULT_TICKET_TYPES,
+                }));
+            }
+            await setGuildConfig(client, interaction.guildId, guildConfig);
+
             // Refresh the original /ticket setup panel, if one exists.
             if (guildConfig?.ticketPanelChannelId && guildConfig?.ticketPanelMessageId) {
                 const channel = await interaction.guild.channels.fetch(guildConfig.ticketPanelChannelId).catch(() => null);
