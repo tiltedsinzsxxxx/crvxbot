@@ -9,6 +9,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const MAX_COMMANDS = 100;
 const COMMAND_COUNT_WARN_THRESHOLD = 90;
+const DISABLED_COMMAND_CATEGORIES = new Set(['birthday', 'music', 'economy']);
+const DISABLED_COMMAND_NAMES = new Set([
+    'app-admin', 'apply', 'report', 'serverinfo', 'todo', 'wipedata',
+    'weather', 'baseconvert', 'calculate', 'countdown', 'poll',
+    'randomuser', 'shorten', 'time', 'unixtime', 'search',
+    'jointocreate', 'count', 'fight', 'flip', 'roll',
+]);
 
 // Keep these feature implementations and data intact, but do not publish
 // their slash commands to Discord until they are explicitly re-enabled.
@@ -78,6 +85,10 @@ export async function loadCommands(client) {
             const commandName = path.basename(filePath, '.js');
             const commandDir = path.dirname(filePath);
             const category = path.basename(commandDir);
+            if (DISABLED_COMMAND_CATEGORIES.has(category.toLowerCase())) {
+                logger.info(`Skipping disabled command category: ${category}`);
+                continue;
+            }
             const commandModule = await import(`file://${filePath}`);
             const command = commandModule.default || commandModule;
             
@@ -92,6 +103,10 @@ export async function loadCommands(client) {
             command.category = category;
             command.filePath = normalizedPath;
             const primaryCommandName = command.data.name;
+            if (DISABLED_COMMAND_NAMES.has(primaryCommandName)) {
+                logger.info(`Skipping disabled command: ${primaryCommandName}`);
+                continue;
+            }
             if (!uniqueCommandNames.has(primaryCommandName)) {
                 uniqueCommandNames.add(primaryCommandName);
                 client.commands.set(primaryCommandName, command);
