@@ -1,4 +1,4 @@
-# FRAG.MN QPay VIP Integration
+# CruxNoir QPay VIP Integration
 
 ## Payment flow
 
@@ -19,8 +19,8 @@ Set these variables in the hosting provider's secret/environment settings:
 - `QPAY_CLIENT_ID` and `QPAY_CLIENT_SECRET`: Merchant V2 API credentials.
 - `QPAY_INVOICE_CODE`: invoice code issued for the merchant.
 - `QPAY_CALLBACK_URL`: publicly accessible HTTPS URL ending in `/api/qpay/callback`.
-- `FRAGMN_VIP_ROLE_ID`, `FRAGMN_NOBLE_ROLE_ID`, `FRAGMN_BOSS_ROLE_ID`: Discord role IDs.
-- Package prices are configurable with `FRAGMN_VIP_PRICE`, `FRAGMN_NOBLE_PRICE`, and `FRAGMN_BOSS_PRICE`. Defaults are 10,000 / 20,000 / 30,000 MNT.
+- `CRUXNOIR_VIP_ROLE_ID`, `CRUXNOIR_NOBLE_ROLE_ID`, `CRUXNOIR_BOSS_ROLE_ID`: Discord role IDs.
+- Package prices are configurable with `CRUXNOIR_VIP_PRICE`, `CRUXNOIR_NOBLE_PRICE`, and `CRUXNOIR_BOSS_PRICE`. Defaults are 10,000 / 20,000 / 30,000 MNT.
 
 ## Discord permissions
 
