@@ -11,7 +11,7 @@ function normalizeKeyword(value) {
 function buildResponseEmbed(item) {
   const embed = new EmbedBuilder()
     .setColor(/^#[0-9a-f]{6}$/i.test(item.color || '') ? item.color : DEFAULT_COLOR)
-    .setTitle(item.title || 'FRAG.MN')
+    .setTitle(item.title || 'CruxNoir')
     .setDescription(item.description || 'Мэдээлэл байхгүй.');
   if (item.footer) embed.setFooter({ text: item.footer.slice(0, 2048) });
   if (item.image && /^https?:\/\//i.test(item.image)) embed.setImage(item.image);
