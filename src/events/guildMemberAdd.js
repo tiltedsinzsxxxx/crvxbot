@@ -18,7 +18,7 @@ export default {
         const { guild, user } = member;
 
         await handleAntiRaidJoin(member).catch((error) => {
-            logger.warn('FRAG.MN Anti-Raid join handler failed:', error.message);
+            logger.warn('CruxNoir Anti-Raid join handler failed:', error.message);
         });
         
         const config = await getGuildConfig(member.client, guild.id);
