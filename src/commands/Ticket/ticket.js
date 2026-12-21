@@ -10,7 +10,7 @@ import { handleInteractionError, replyUserError, ErrorTypes } from '../../utils/
 import ticketConfig from './modules/ticket_dashboard.js';
 import { executeTicketEscalation } from './ticket-escalate.js';
 
-const DEFAULT_TICKET_TYPES = [{"label":"Cland орох","value":"clan-join","description":"ONYX.MN clan-д элсэх хүсэлт","emoji":"⚔️"},{"label":"Custom Role","value":"custom-role","description":"Өөрийн хүссэн custom role авах хүсэлт","emoji":"🎭"},{"label":"Санал хүсэлт","value":"suggestion","description":"Санал, хүсэлт болон сайжруулах санаа илгээх","emoji":"💡"}];
+const DEFAULT_TICKET_TYPES = [{"label":"Cland орох","value":"clan-join","description":"CruxNoir clan-д элсэх хүсэлт","emoji":"⚔️"},{"label":"Custom Role","value":"custom-role","description":"Өөрийн хүссэн custom role авах хүсэлт","emoji":"🎭"},{"label":"Санал хүсэлт","value":"suggestion","description":"Санал, хүсэлт болон сайжруулах санаа илгээх","emoji":"💡"}];
 
 function buildTicketTypeMenu(customId) {
     const menu = new StringSelectMenuBuilder()
