@@ -10,7 +10,7 @@ import { handleInteractionError, replyUserError, ErrorTypes } from '../../utils/
 import ticketConfig from './modules/ticket_dashboard.js';
 import { executeTicketEscalation } from './ticket-escalate.js';
 
-const DEFAULT_TICKET_TYPES = [{"label":"Ерөнхий тусламж","value":"general","description":"Ерөнхий асуулт, тусламж","emoji":"🛟"},{"label":"Хүн шалгуулах","value":"player-report","description":"Тоглогчийн талаар мэдээлэх","emoji":"🚨"},{"label":"Ban цуцлуулах хүсэлт","value":"ban-appeal","description":"Ban шийдвэр давж заалдах","emoji":"🔓"},{"label":"Admin авах хүсэлт","value":"admin-apply","description":"Admin эрх хүсэх","emoji":"🛡️"},{"label":"Гомдол мэдүүлэх","value":"complaint","description":"Гомдол, санал хүсэлт","emoji":"📣"},{"label":"Clans тусламж","value":"clan-help","description":"Clan-тай холбоотой тусламж","emoji":"⚔️"},{"label":"Сервер түрээс","value":"server-rent","description":"Game server түрээслэх","emoji":"🖥️"}];
+const DEFAULT_TICKET_TYPES = [{"label":"Cland орох","value":"clan-join","description":"ONYX.MN clan-д элсэх хүсэлт","emoji":"⚔️"},{"label":"Custom Role","value":"custom-role","description":"Өөрийн хүссэн custom role авах хүсэлт","emoji":"🎭"},{"label":"Санал хүсэлт","value":"suggestion","description":"Санал, хүсэлт болон сайжруулах санаа илгээх","emoji":"💡"}];
 
 function buildTicketTypeMenu(customId) {
     const menu = new StringSelectMenuBuilder()
