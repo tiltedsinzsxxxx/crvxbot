@@ -18,7 +18,7 @@ const DISABLED_COMMAND_NAMES = new Set([
 
 // Keep these feature implementations and data intact, but do not publish
 // their slash commands to Discord until they are explicitly re-enabled.
-const DISABLED_COMMAND_CATEGORIES = new Set(['birthday', 'economy', 'fun', 'frag.mn', 'music', 'serverstats', 'search']);
+const DISABLED_COMMAND_CATEGORIES = new Set(['birthday', 'economy', 'fun', 'cruxnoir', 'music', 'serverstats', 'search']);
 const DISABLED_COMMAND_FILES = new Set(['wipedata.js', 'todo.js', 'weather.js', 'usernotes.js', 'uptime.js', 'generatepassword.js', 'report.js', 'time.js', 'unixtime.js', 'support.js', 'shorten.js', 'priority.js', 'commands.js', 'cases.js', 'calculate.js', 'baseconvert.js', 'verify.js', 'apply.js']);
 
 function getSubcommandInfo(commandData) {
