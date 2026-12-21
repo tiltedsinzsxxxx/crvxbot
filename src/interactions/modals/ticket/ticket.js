@@ -1,6 +1,3 @@
-import {
-  createTicketModalHandler,
-  closeTicketModalHandler,
-} from '../../../handlers/ticketButtons.js';
+import { createTicketModalHandler } from '../../../handlers/ticketButtons.js';
 
-export default [createTicketModalHandler, closeTicketModalHandler];
+export default [createTicketModalHandler];
