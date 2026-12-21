@@ -1,4 +1,4 @@
-# FRAG.MN Advanced Ticket Panels
+# CruxNoir Advanced Ticket Panels
 
 The legacy `/ticket setup` panel remains supported. Additional panels are managed separately and do not replace or delete the legacy panel.
 
