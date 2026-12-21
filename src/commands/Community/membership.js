@@ -10,9 +10,9 @@ function buildMembershipEmbed() {
 
   return new EmbedBuilder()
     .setColor(fragmnConfig.accentColor)
-    .setTitle('⚡ FRAG.MN • ГИШҮҮНЧЛЭЛ')
+    .setTitle('⚡ CruxNoir • ГИШҮҮНЧЛЭЛ')
     .setDescription(
-      'FRAG.MN community-ийн онцгой гишүүнчлэлийн багцуудтай танилцана уу.\n' +
+      'CruxNoir community-ийн онцгой гишүүнчлэлийн багцуудтай танилцана уу.\n' +
       'Өөрийн зэрэглэлийг сонгон community-ийн нэг хэсэг болоорой.'
     )
     .addFields(
@@ -34,22 +34,22 @@ function buildMembershipEmbed() {
     )
     .addFields({
       name: '📩 Худалдан авах',
-      value: 'VIP авахдаа `/fragmn vip buy` командыг ашиглана уу.\nEMPEROR болон BOSS-ийн дуудлага худалдааны мэдээллийг staff-аас авна уу.',
+      value: 'VIP худалдан авах заавар авахын тулд staff-аас лавлана уу.\nEMPEROR болон BOSS-ийн дуудлага худалдааны мэдээллийг staff-аас авна уу.',
       inline: false,
     })
-    .setFooter({ text: 'FRAG.MN • Гишүүнчлэл' })
+    .setFooter({ text: 'CruxNoir • Гишүүнчлэл' })
     .setTimestamp();
 }
 
 export default {
   data: new SlashCommandBuilder()
     .setName('membership')
-    .setDescription('FRAG.MN гишүүнчлэлийн багц болон үнийн мэдээллийг харуулна'),
+    .setDescription('CruxNoir гишүүнчлэлийн багц болон үнийн мэдээллийг харуулна'),
 
   async execute(interaction) {
     if (!interaction.inGuild()) {
       return interaction.reply({
-        content: 'Энэ командыг FRAG.MN Discord серверт ашиглана уу.',
+        content: 'Энэ командыг CruxNoir Discord серверт ашиглана уу.',
         ephemeral: true,
       });
     }
