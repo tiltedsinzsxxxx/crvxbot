@@ -3,7 +3,7 @@ const readPrice = (key, fallback) => {
   return Number.isSafeInteger(value) && value > 0 ? value : fallback;
 };
 
-export const fragmnConfig = Object.freeze({
+export const cruxnoirConfig = Object.freeze({
   name: process.env.CRUXNOIR_NAME || 'CruxNoir',
   tagline: process.env.CRUXNOIR_TAGLINE || 'Монголын Counter Strike-2 Community',
   inviteUrl: process.env.CRUXNOIR_INVITE_URL || null,
