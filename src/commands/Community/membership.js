@@ -1,15 +1,15 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
-import { fragmnConfig } from '../../config/fragmn.js';
+import { cruxnoirConfig } from '../../config/fragmn.js';
 
 function formatPrice(value) {
   return new Intl.NumberFormat('mn-MN').format(value) + '₮';
 }
 
 function buildMembershipEmbed() {
-  const vipPrice = fragmnConfig.vipPackages.vip.price;
+  const vipPrice = cruxnoirConfig.vipPackages.vip.price;
 
   return new EmbedBuilder()
-    .setColor(fragmnConfig.accentColor)
+    .setColor(cruxnoirConfig.accentColor)
     .setTitle('⚡ CruxNoir • ГИШҮҮНЧЛЭЛ')
     .setDescription(
       'CruxNoir community-ийн онцгой гишүүнчлэлийн багцуудтай танилцана уу.\n' +
