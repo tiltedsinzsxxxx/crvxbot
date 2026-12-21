@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { isBotOwner } from '../../config/bot.js';
+import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { logger } from '../../utils/logger.js';
 
 const WIRE_API_BASE = 'https://api.wire.mn/v1';
 const MAX_AMOUNT_MNT = 1_000_000_000;
@@ -55,7 +57,7 @@ export default {
 
   async execute(interaction) {
     if (!interaction.inGuild() || !isStaff(interaction)) {
-      await interaction.reply({
+      await InteractionHelper.safeReply(interaction, {
         content: 'Энэ командыг зөвхөн staff ашиглана.',
         flags: MessageFlags.Ephemeral,
       });
@@ -64,7 +66,7 @@ export default {
 
     const apiKey = process.env.WIRE_API_KEY?.trim();
     if (!apiKey) {
-      await interaction.reply({
+      await InteractionHelper.safeReply(interaction, {
         content: 'WIRE_API_KEY тохиргоо алга. Bot hosting-ийн environment variables дээр нэмнэ үү.',
         flags: MessageFlags.Ephemeral,
       });
@@ -74,14 +76,15 @@ export default {
     const amount = interaction.options.getInteger('amount', true);
     const description = interaction.options.getString('description', true).trim();
     if (!Number.isSafeInteger(amount) || amount < 1 || amount > MAX_AMOUNT_MNT || !description) {
-      await interaction.reply({
+      await InteractionHelper.safeReply(interaction, {
         content: 'Дүн эсвэл тайлбар буруу байна.',
         flags: MessageFlags.Ephemeral,
       });
       return;
     }
 
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+    if (!deferred) return;
 
     try {
       const headers = {
@@ -134,7 +137,7 @@ export default {
           .setImage(qrImage)
           .setFooter({ text: `Wire invoice · ${intentId}` });
 
-        await interaction.editReply({ embeds: [embed] });
+        await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
         return;
       }
 
@@ -155,8 +158,15 @@ export default {
 
       throw new Error(`Wire returned unsupported next_action: ${action?.type || 'none'}`);
     } catch (error) {
+      logger.error('Wire /tax command failed', {
+        userId: interaction.user?.id,
+        guildId: interaction.guildId,
+        status: error.response?.status,
+        wireCode: error.response?.data?.error?.code || error.response?.data?.code,
+        error: error.message,
+      });
       const safeMessage = wireErrorMessage(error);
-      await interaction.editReply({ content: `❌ ${safeMessage}` });
+      await InteractionHelper.safeEditReply(interaction, { content: `❌ ${safeMessage}` });
     }
   },
 };
