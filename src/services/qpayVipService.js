@@ -2,7 +2,7 @@ import axios from 'axios';
 import { randomUUID } from 'node:crypto';
 import { getFromDb, setInDb } from '../utils/database/wrapper.js';
 import { logger } from '../utils/logger.js';
-import { fragmnConfig } from '../config/fragmn.js';
+import { cruxnoirConfig } from '../config/fragmn.js';
 
 const INVOICE_PREFIX = 'fragmn:qpay:invoice:';
 const LATEST_PREFIX = 'fragmn:qpay:latest:';
@@ -72,7 +72,7 @@ function latestKey(guildId, userId) {
 }
 function getPackage(tier) {
   const normalizedTier = String(tier || '').toLowerCase();
-  const selected = fragmnConfig.vipPackages[normalizedTier];
+  const selected = cruxnoirConfig.vipPackages[normalizedTier];
   if (!selected || !selected.roleId) {
     throw new Error('Энэ VIP багцын Discord role ID тохируулагдаагүй байна.');
   }
