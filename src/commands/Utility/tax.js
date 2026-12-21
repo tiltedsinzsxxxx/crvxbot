@@ -1,0 +1,162 @@
+import axios from 'axios';
+import { EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { isBotOwner } from '../../config/bot.js';
+
+const WIRE_API_BASE = 'https://api.wire.mn/v1';
+const MAX_AMOUNT_MNT = 1_000_000_000;
+
+function getStaffRoleIds() {
+  return String(process.env.CRUXNOIR_STAFF_ROLE_IDS || process.env.DISCORD_STAFF_ROLE_ID || '')
+    .split(',')
+    .map((roleId) => roleId.trim())
+    .filter(Boolean);
+}
+
+function isStaff(interaction) {
+  if (isBotOwner(interaction.user.id)) return true;
+  const allowedRoles = new Set(getStaffRoleIds());
+  if (!allowedRoles.size) return false;
+
+  const roles = interaction.member?.roles;
+  const roleIds = roles?.cache
+    ? [...roles.cache.keys()]
+    : Array.isArray(roles)
+      ? roles
+      : [];
+  return roleIds.some((roleId) => allowedRoles.has(String(roleId)));
+}
+
+function wireErrorMessage(error) {
+  const status = error.response?.status;
+  const code = error.response?.data?.error?.code || error.response?.data?.code;
+  if (status === 403 || code === 'connector_required' || code === 'settlement_account_required') {
+    return 'Wire дээр QPay connector болон хүлээн авах дансаа идэвхжүүлсэн эсэхийг шалгана уу.';
+  }
+  if (status === 401) return 'Wire API key хүчингүй байна. Hosting дээрх WIRE_API_KEY-г шалгана уу.';
+  return 'Wire төлбөрийн нэхэмжлэх үүсгэж чадсангүй. Wire тохиргоо болон холболтоо шалгана уу.';
+}
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName('tax')
+    .setDescription('Wire / QPay төлбөрийн QR нэхэмжлэх үүсгэх (staff)')
+    .setDMPermission(false)
+    .addIntegerOption((option) => option
+      .setName('amount')
+      .setDescription('Төлөх дүн (MNT)')
+      .setMinValue(1)
+      .setMaxValue(MAX_AMOUNT_MNT)
+      .setRequired(true))
+    .addStringOption((option) => option
+      .setName('description')
+      .setDescription('Нэхэмжлэхийн тайлбар')
+      .setMaxLength(100)
+      .setRequired(true)),
+
+  async execute(interaction) {
+    if (!interaction.inGuild() || !isStaff(interaction)) {
+      await interaction.reply({
+        content: 'Энэ командыг зөвхөн staff ашиглана.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    const apiKey = process.env.WIRE_API_KEY?.trim();
+    if (!apiKey) {
+      await interaction.reply({
+        content: 'WIRE_API_KEY тохиргоо алга. Bot hosting-ийн environment variables дээр нэмнэ үү.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    const amount = interaction.options.getInteger('amount', true);
+    const description = interaction.options.getString('description', true).trim();
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > MAX_AMOUNT_MNT || !description) {
+      await interaction.reply({
+        content: 'Дүн эсвэл тайлбар буруу байна.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      };
+      const created = await axios.post(`${WIRE_API_BASE}/payment_intents`, {
+        amount,
+        currency: 'MNT',
+        description,
+        metadata: {
+          source: 'cruxnoir-discord-tax',
+          guild_id: interaction.guildId,
+          staff_user_id: interaction.user.id,
+        },
+      }, {
+        headers: { ...headers, 'Idempotency-Key': `discord-${interaction.id}-create` },
+        timeout: 15_000,
+      });
+
+      const intentId = created.data?.id;
+      if (!intentId) throw new Error('Wire did not return a payment intent id');
+
+      const confirmed = await axios.post(
+        `${WIRE_API_BASE}/payment_intents/${encodeURIComponent(intentId)}/confirm`,
+        {},
+        {
+          headers: { ...headers, 'Idempotency-Key': `discord-${interaction.id}-confirm` },
+          timeout: 15_000,
+        },
+      );
+
+      const intent = confirmed.data;
+      const action = intent?.next_action;
+      if (action?.type === 'qr' && (action.qr?.image_url || action.qr?.text)) {
+        const qrImage = action.qr.image_url ||
+          `https://quickchart.io/qr?size=420&margin=2&text=${encodeURIComponent(action.qr.text)}`;
+        const expiresAt = intent.expires_at
+          ? `<t:${intent.expires_at}:F>`
+          : 'Wire-ийн default хугацаа (1 цаг)';
+        const embed = new EmbedBuilder()
+          .setColor(0xE53935)
+          .setTitle('CRUXNOIR — Төлбөрийн нэхэмжлэх')
+          .setDescription('QR кодыг банкны апп-аараа уншуулж төлнө үү.')
+          .addFields(
+            { name: 'Дүн', value: `${new Intl.NumberFormat('mn-MN').format(amount)} ₮`, inline: true },
+            { name: 'Тайлбар', value: description, inline: true },
+            { name: 'Төлөх хугацаа', value: expiresAt, inline: false },
+          )
+          .setImage(qrImage)
+          .setFooter({ text: `Wire invoice · ${intentId}` });
+
+        await interaction.editReply({ embeds: [embed] });
+        return;
+      }
+
+      const redirectUrl = action?.redirect_to_url?.url;
+      if (redirectUrl && /^https:\/\//i.test(redirectUrl)) {
+        const embed = new EmbedBuilder()
+          .setColor(0xE53935)
+          .setTitle('CRUXNOIR — Төлбөрийн холбоос')
+          .setDescription(`[Төлбөрөө үргэлжлүүлэх](${redirectUrl})`)
+          .addFields(
+            { name: 'Дүн', value: `${new Intl.NumberFormat('mn-MN').format(amount)} ₮`, inline: true },
+            { name: 'Тайлбар', value: description, inline: true },
+          )
+          .setFooter({ text: `Wire invoice · ${intentId}` });
+        await interaction.editReply({ embeds: [embed] });
+        return;
+      }
+
+      throw new Error(`Wire returned unsupported next_action: ${action?.type || 'none'}`);
+    } catch (error) {
+      const safeMessage = wireErrorMessage(error);
+      await interaction.editReply({ content: `❌ ${safeMessage}` });
+    }
+  },
+};
