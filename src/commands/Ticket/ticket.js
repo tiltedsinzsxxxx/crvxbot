@@ -107,6 +107,11 @@ export default {
         )
         .addSubcommand((subcommand) =>
             subcommand
+                .setName("refresh")
+                .setDescription("Refresh existing ticket panels with the latest ticket types"),
+        )
+        .addSubcommand((subcommand) =>
+            subcommand
                 .setName("dashboard")
                 .setDescription("Open the interactive ticket system dashboard"),
         )
@@ -197,6 +202,59 @@ export default {
                 commandName: 'ticket'
             });
             return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission for this action.' });
+        }
+
+        if (subcommand === "refresh") {
+            const guildConfig = await getGuildConfig(client, interaction.guildId);
+            const refreshed = [];
+            const failed = [];
+
+            // Refresh the original /ticket setup panel, if one exists.
+            if (guildConfig?.ticketPanelChannelId && guildConfig?.ticketPanelMessageId) {
+                const channel = await interaction.guild.channels.fetch(guildConfig.ticketPanelChannelId).catch(() => null);
+                const message = channel?.messages
+                    ? await channel.messages.fetch(guildConfig.ticketPanelMessageId).catch(() => null)
+                    : null;
+                if (message) {
+                    await message.edit({ components: [buildTicketTypeMenu("ticket_type:default")] });
+                    refreshed.push("default");
+                } else {
+                    failed.push("default");
+                }
+            }
+
+            // Refresh every additional panel created with /ticket panel-create.
+            const panels = Array.isArray(guildConfig?.ticketPanels) ? guildConfig.ticketPanels : [];
+            for (const panel of panels) {
+                const channel = await interaction.guild.channels.fetch(panel.channelId).catch(() => null);
+                const message = channel?.messages
+                    ? await channel.messages.fetch(panel.messageId).catch(() => null)
+                    : null;
+                if (!message) {
+                    failed.push(panel.name || panel.id);
+                    continue;
+                }
+                await message.edit({ components: [buildTicketTypeMenu("ticket_type:" + panel.id)] });
+                refreshed.push(panel.name || panel.id);
+            }
+
+            if (!refreshed.length && !failed.length) {
+                return InteractionHelper.safeEditReply(interaction, {
+                    embeds: [warningEmbed("Ticket Panel олдсонгүй", "Энэ серверт шинэчлэх Ticket Panel бүртгэгдээгүй байна.")],
+                });
+            }
+
+            const resultLines = [
+                refreshed.length ? "**Шинэчилсэн:** " + refreshed.join(", ") : null,
+                failed.length ? "**Олдоогүй:** " + failed.join(", ") : null,
+                "",
+                "Шинэ сонголтууд: ⚔️ Cland орох • 🎭 Custom Role • 💡 Санал хүсэлт",
+            ].filter(Boolean);
+            return InteractionHelper.safeEditReply(interaction, {
+                embeds: [refreshed.length
+                    ? successEmbed("Ticket Panels Refreshed", resultLines.join("\n"))
+                    : warningEmbed("Ticket Panel шинэчлэгдсэнгүй", resultLines.join("\n"))],
+            });
         }
 
         if (subcommand === "dashboard") {
