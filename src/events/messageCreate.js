@@ -65,7 +65,7 @@ async function handleAutoResponse(message, client) {
     const color = /^#[0-9a-f]{6}$/i.test(response.color || '') ? response.color : '#720000';
     const embed = new EmbedBuilder()
       .setColor(color)
-      .setTitle(response.title || 'FRAG.MN')
+      .setTitle(response.title || 'CruxNoir')
       .setDescription(response.description || 'Мэдээлэл байхгүй.');
 
     if (response.footer) embed.setFooter({ text: String(response.footer).slice(0, 2048) });
@@ -257,7 +257,7 @@ async function handleHoneypot(message, client) {
           event: {
             action: 'Member Softbanned',
             target: `${message.author.tag} (${message.author.id})`,
-            executor: `FRAG.MN Honeypot (${client.user.tag})`,
+            executor: `CruxNoir Honeypot (${client.user.tag})`,
             reason,
             metadata: {
               userId: message.author.id,
