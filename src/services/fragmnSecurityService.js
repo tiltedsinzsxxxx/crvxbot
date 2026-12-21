@@ -23,39 +23,39 @@ function envNumber(key, fallback, min, max) {
   return Number.isFinite(value) ? Math.max(min, Math.min(max, Math.floor(value))) : fallback;
 }
 function trustedUsers(guild) {
-  const ids = (process.env.FRAGMN_SECURITY_ALLOWED_USER_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
+  const ids = (process.env.CRUXNOIR_SECURITY_ALLOWED_USER_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
   if (guild?.ownerId) ids.push(guild.ownerId);
   return new Set(ids);
 }
 async function sendAlert(guild, title, description) {
-  const channelId = process.env.FRAGMN_SECURITY_LOG_CHANNEL_ID;
+  const channelId = process.env.CRUXNOIR_SECURITY_LOG_CHANNEL_ID;
   if (!channelId) {
-    logger.warn('FRAG.MN security alert has no log channel', { guildId: guild.id, title });
+    logger.warn('CruxNoir security alert has no log channel', { guildId: guild.id, title });
     return;
   }
   const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
   if (!channel?.isTextBased?.() || typeof channel.send !== 'function') {
-    logger.warn('FRAG.MN security log channel is unavailable', { guildId: guild.id, channelId });
+    logger.warn('CruxNoir security log channel is unavailable', { guildId: guild.id, channelId });
     return;
   }
   const embed = new EmbedBuilder().setColor(0xE53935).setTitle(title)
     .setDescription(description.slice(0, 3900))
-    .setFooter({ text: 'FRAG.MN Security • automated detection' }).setTimestamp();
+    .setFooter({ text: 'CruxNoir Security • automated detection' }).setTimestamp();
   await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
 }
 
 export async function handleAntiRaidJoin(member) {
-  if (!enabled('FRAGMN_ANTI_RAID_ENABLED') || member.user.bot) return;
+  if (!enabled('CRUXNOIR_ANTI_RAID_ENABLED') || member.user.bot) return;
   const guildId = member.guild.id;
   const now = Date.now();
-  const windowMs = envNumber('FRAGMN_ANTI_RAID_WINDOW_MS', 10000, 2000, 120000);
-  const threshold = envNumber('FRAGMN_ANTI_RAID_THRESHOLD', 8, 3, 100);
+  const windowMs = envNumber('CRUXNOIR_ANTI_RAID_WINDOW_MS', 10000, 2000, 120000);
+  const threshold = envNumber('CRUXNOIR_ANTI_RAID_THRESHOLD', 8, 3, 100);
   let bucket = joinBuckets.get(guildId);
   if (!bucket || now - bucket.startedAt > windowMs) {
     bucket = { startedAt: now, members: [], alerted: false };
     joinBuckets.set(guildId, bucket);
   }
-  const minAge = envNumber('FRAGMN_ANTI_RAID_MIN_ACCOUNT_AGE_HOURS', 24, 0, 8760);
+  const minAge = envNumber('CRUXNOIR_ANTI_RAID_MIN_ACCOUNT_AGE_HOURS', 24, 0, 8760);
   const accountAgeHours = (now - member.user.createdTimestamp) / 3600000;
   bucket.members.push({ id: member.id, accountAgeHours });
   if (bucket.members.length < threshold) return;
@@ -68,12 +68,12 @@ export async function handleAntiRaidJoin(member) {
       '** гишүүн нэгдлээ. Босго: **' + threshold + '**.\n' +
       '**' + youngAccounts + '** account нь ' + minAge + ' цагаас шинэ байна.')
       .catch(error => logger.warn('Anti-Raid alert failed', { error: error.message }));
-    logger.warn('FRAG.MN anti-raid threshold reached', {
+    logger.warn('CruxNoir anti-raid threshold reached', {
       guildId, count: bucket.members.length, youngAccounts, threshold, windowMs,
     });
   }
 
-  const quarantineRoleId = process.env.FRAGMN_ANTI_RAID_QUARANTINE_ROLE_ID;
+  const quarantineRoleId = process.env.CRUXNOIR_ANTI_RAID_QUARANTINE_ROLE_ID;
   if (!quarantineRoleId) return;
   const role = member.guild.roles.cache.get(quarantineRoleId) ||
     await member.guild.roles.fetch(quarantineRoleId).catch(() => null);
@@ -91,7 +91,7 @@ export async function handleAntiRaidJoin(member) {
     const joinedMember = member.guild.members.cache.get(userId) ||
       await member.guild.members.fetch(userId).catch(() => null);
     if (!joinedMember || joinedMember.roles.cache.has(role.id)) continue;
-    await joinedMember.roles.add(role, 'FRAG.MN Anti-Raid join burst quarantine')
+    await joinedMember.roles.add(role, 'CruxNoir Anti-Raid join burst quarantine')
       .catch(error => logger.warn('Anti-Raid quarantine role failed', { guildId, userId, error: error.message }));
   }
 }
@@ -109,19 +109,19 @@ async function restrictActor(guild, executorId) {
   );
   if (!roles.size) return { removed: [], reason: 'no_removable_privileged_roles' };
   const ids = [...roles.keys()];
-  await actor.roles.remove(ids, 'FRAG.MN Anti-Nuke: destructive audit-log action burst');
+  await actor.roles.remove(ids, 'CruxNoir Anti-Nuke: destructive audit-log action burst');
   return { removed: ids, reason: null };
 }
 
 export async function handleAntiNukeAuditEntry(entry, eventGuild = null) {
   const guild = eventGuild || entry?.guild || null;
-  if (!enabled('FRAGMN_ANTI_NUKE_ENABLED') || !guild || !entry?.executorId || !nukeActions.has(entry.action)) return;
+  if (!enabled('CRUXNOIR_ANTI_NUKE_ENABLED') || !guild || !entry?.executorId || !nukeActions.has(entry.action)) return;
   const executorId = entry.executorId;
   if (executorId === guild.client.user?.id || trustedUsers(guild).has(executorId)) return;
 
   const now = Date.now();
-  const windowMs = envNumber('FRAGMN_ANTI_NUKE_WINDOW_MS', 15000, 2000, 120000);
-  const threshold = envNumber('FRAGMN_ANTI_NUKE_THRESHOLD', 4, 2, 30);
+  const windowMs = envNumber('CRUXNOIR_ANTI_NUKE_WINDOW_MS', 15000, 2000, 120000);
+  const threshold = envNumber('CRUXNOIR_ANTI_NUKE_THRESHOLD', 4, 2, 30);
   const key = guild.id + ':' + executorId;
   let bucket = nukeBuckets.get(key);
   if (!bucket || now - bucket.startedAt > windowMs) {
@@ -144,7 +144,7 @@ export async function handleAntiNukeAuditEntry(entry, eventGuild = null) {
     Math.round(windowMs / 1000) + ' секундэд хийлээ.\nЭрхтэй role хассан: **' +
     restriction.removed.length + '**.\n' + (restriction.reason || 'Эрсдэлтэй role-уудыг хаслаа.'))
     .catch(error => logger.warn('Anti-Nuke alert failed', { error: error.message }));
-  logger.warn('FRAG.MN anti-nuke threshold reached', {
+  logger.warn('CruxNoir anti-nuke threshold reached', {
     guildId: guild.id, executorId, count: bucket.actions.length, threshold,
     removedRoleIds: restriction.removed, restrictionReason: restriction.reason,
   });
