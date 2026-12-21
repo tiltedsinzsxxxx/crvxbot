@@ -9,7 +9,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const MAX_COMMANDS = 100;
 const COMMAND_COUNT_WARN_THRESHOLD = 90;
-const DISABLED_COMMAND_CATEGORIES = new Set(['birthday', 'music', 'economy']);
 const DISABLED_COMMAND_NAMES = new Set([
     'app-admin', 'apply', 'report', 'serverinfo', 'todo', 'wipedata',
     'weather', 'baseconvert', 'calculate', 'countdown', 'poll',
@@ -19,7 +18,7 @@ const DISABLED_COMMAND_NAMES = new Set([
 
 // Keep these feature implementations and data intact, but do not publish
 // their slash commands to Discord until they are explicitly re-enabled.
-const DISABLED_COMMAND_CATEGORIES = new Set(['Birthday', 'Economy', 'Fun', 'FRAG.MN', 'Music', 'ServerStats', 'Search']);
+const DISABLED_COMMAND_CATEGORIES = new Set(['birthday', 'economy', 'fun', 'frag.mn', 'music', 'serverstats', 'search']);
 const DISABLED_COMMAND_FILES = new Set(['wipedata.js', 'todo.js', 'weather.js', 'usernotes.js', 'uptime.js', 'generatepassword.js', 'report.js', 'time.js', 'unixtime.js', 'support.js', 'shorten.js', 'priority.js', 'commands.js', 'cases.js', 'calculate.js', 'baseconvert.js', 'verify.js', 'apply.js']);
 
 function getSubcommandInfo(commandData) {
@@ -51,8 +50,8 @@ async function getAllFiles(directory, fileList = []) {
         const filePath = path.join(directory, file.name);
         
         if (file.isDirectory()) {
-            if (file.name === 'modules' || DISABLED_COMMAND_CATEGORIES.has(file.name)) {
-                if (DISABLED_COMMAND_CATEGORIES.has(file.name)) {
+            if (file.name === 'modules' || DISABLED_COMMAND_CATEGORIES.has(file.name.toLowerCase())) {
+                if (DISABLED_COMMAND_CATEGORIES.has(file.name.toLowerCase())) {
                     logger.info(`Skipping disabled slash command category: ${file.name}`);
                 }
                 continue;
