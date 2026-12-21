@@ -89,13 +89,13 @@ export async function createVipInvoice(client, { guildId, userId, tier }) {
   if (selected.key !== 'vip') {
     throw new Error('EMPEROR болон BOSS багцууд дуудлага худалдаагаар олгогдоно. QPay худалдан авалт зөвхөн VIP-д боломжтой.');
   }
-  const senderInvoiceNo = 'FRAGMN-' + randomUUID().replace(/-/g, '').slice(0, 24);
+  const senderInvoiceNo = 'CRUXNOIR-' + randomUUID().replace(/-/g, '').slice(0, 24);
 
   const response = await qpayPost('/v2/invoice', {
     invoice_code: config.invoiceCode,
     sender_invoice_no: senderInvoiceNo,
     invoice_receiver_code: 'terminal',
-    invoice_description: 'FRAG.MN ' + selected.name + ' role - Discord ' + userId,
+    invoice_description: 'CruxNoir ' + selected.name + ' role - Discord ' + userId,
     amount: selected.price,
     callback_url: config.callbackUrl,
   });
@@ -126,7 +126,7 @@ export async function createVipInvoice(client, { guildId, userId, tier }) {
   }
 
   await setInDb(latestKey(guildId, userId), invoice.invoiceId);
-  logger.info('FRAG.MN QPay invoice created', {
+  logger.info('CruxNoir QPay invoice created', {
     invoiceId: invoice.invoiceId, guildId, userId, tier: invoice.tier, amount: invoice.amount,
   });
   return invoice;
@@ -198,7 +198,7 @@ export async function finalizeVipInvoice(client, invoiceId) {
     }
 
     if (!member.roles.cache.has(role.id)) {
-      await member.roles.add(role, 'FRAG.MN QPay invoice ' + id + ' confirmed');
+      await member.roles.add(role, 'CruxNoir QPay invoice ' + id + ' confirmed');
     }
 
     invoice.status = 'paid';
@@ -206,12 +206,12 @@ export async function finalizeVipInvoice(client, invoiceId) {
     invoice.roleAssignedAt = new Date().toISOString();
     invoice.lastRoleError = null;
     await setInDb(invoiceKey(id), invoice);
-    logger.info('FRAG.MN VIP role assigned after QPay verification', {
+    logger.info('CruxNoir VIP role assigned after QPay verification', {
       invoiceId: id, guildId: invoice.guildId, userId: invoice.userId, tier: invoice.tier, roleId: invoice.roleId,
     });
     return { ok: true, paid: true, invoice };
   } catch (error) {
-    logger.error('Failed to finalize FRAG.MN QPay invoice', { invoiceId: id, error: error.message });
+    logger.error('Failed to finalize CruxNoir QPay invoice', { invoiceId: id, error: error.message });
     throw error;
   } finally {
     processingInvoices.delete(id);
