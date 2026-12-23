@@ -105,11 +105,7 @@ export default {
                         .setRequired(false),
                 ),
         )
-        .addSubcommand((subcommand) =>
-            subcommand
-                .setName("refresh")
-                .setDescription("Refresh existing ticket panels with the latest ticket types"),
-        )
+        
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("dashboard")
@@ -203,35 +199,6 @@ export default {
             });
             return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission for this action.' });
         }
-
-        if (subcommand === "refresh") {
-            const guildConfig = await getGuildConfig(client, interaction.guildId);
-            const refreshed = [];
-            const failed = [];
-
-            // Persist the current menu choices so ticket creation resolves the selected type correctly.
-            guildConfig.ticketTypes = DEFAULT_TICKET_TYPES;
-            if (Array.isArray(guildConfig.ticketPanels)) {
-                guildConfig.ticketPanels = guildConfig.ticketPanels.map((panel) => ({
-                    ...panel,
-                    ticketTypes: DEFAULT_TICKET_TYPES,
-                }));
-            }
-            await setGuildConfig(client, interaction.guildId, guildConfig);
-
-            // Refresh the original /ticket setup panel, if one exists.
-            if (guildConfig?.ticketPanelChannelId && guildConfig?.ticketPanelMessageId) {
-                const channel = await interaction.guild.channels.fetch(guildConfig.ticketPanelChannelId).catch(() => null);
-                const message = channel?.messages
-                    ? await channel.messages.fetch(guildConfig.ticketPanelMessageId).catch(() => null)
-                    : null;
-                if (message) {
-                    await message.edit({ components: [buildTicketTypeMenu("ticket_type:default")] });
-                    refreshed.push("default");
-                } else {
-                    failed.push("default");
-                }
-            }
 
             // Refresh every additional panel created with /ticket panel-create.
             const panels = Array.isArray(guildConfig?.ticketPanels) ? guildConfig.ticketPanels : [];
