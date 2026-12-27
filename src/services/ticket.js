@@ -250,7 +250,7 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
   }
 }
 
-export async function closeTicket(channel, closer, reason = 'No reason provided') {
+export async function closeTicket(channel, closer, reason = 'No reason provided', options = {}) {
   try {
     const ticketData = requireTicket(await getTicketData(channel.guild.id, channel.id), channel);
     
@@ -389,27 +389,29 @@ components: []
       });
     }
     
-    const closeEmbed = createEmbed({
-      title: 'Ticket Closed',
-      description: `This ticket has been closed by ${closer}.\n**Reason:** ${reason}${dmOnClose ? '\n\n📩 A DM has been sent to the ticket creator.' : ''}`,
-      color: '#e74c3c',
-      footer: { text: `Ticket ID: ${ticketData.id}` }
-    });
-    
-    const controlRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('ticket_reopen')
-        .setLabel('Reopen Ticket')
-        .setStyle(ButtonStyle.Success)
-        .setEmoji('🔓'),
-      new ButtonBuilder()
-        .setCustomId('ticket_delete')
-        .setLabel('Delete Ticket')
-        .setStyle(ButtonStyle.Danger)
-        .setEmoji('🗑️')
-    );
-    
-    await channel.send({ embeds: [closeEmbed], components: [controlRow] });
+    if (!options.suppressClosedNotice) {
+      const closeEmbed = createEmbed({
+        title: 'Ticket Closed',
+        description: `This ticket has been closed by ${closer}.\n**Reason:** ${reason}${dmOnClose ? '\n\n📩 A DM has been sent to the ticket creator.' : ''}`,
+        color: '#e74c3c',
+        footer: { text: `Ticket ID: ${ticketData.id}` }
+      });
+      
+      const controlRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId('ticket_reopen')
+          .setLabel('Reopen Ticket')
+          .setStyle(ButtonStyle.Success)
+          .setEmoji('🔓'),
+        new ButtonBuilder()
+          .setCustomId('ticket_delete')
+          .setLabel('Delete Ticket')
+          .setStyle(ButtonStyle.Danger)
+          .setEmoji('🗑️')
+      );
+      
+      await channel.send({ embeds: [closeEmbed], components: [controlRow] });
+    }
     
     await logTicketEvent({
       client: channel.client,
