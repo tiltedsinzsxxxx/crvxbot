@@ -1,4 +1,4 @@
-import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, AttachmentBuilder, MessageFlags } from 'discord.js';
+import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, AttachmentBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { createEmbed, successEmbed } from '../utils/embeds.js';
 import { createTicket, closeTicket, deleteTicket, claimTicket, updateTicketPriority } from '../services/ticket.js';
 import { getGuildConfig } from '../services/config/guildConfig.js';
@@ -106,7 +106,7 @@ async function restoreLegacyRecruitmentTicket(interaction, client) {
   if (!isStaff) return null;
 
   const discordField = embed.fields?.find((field) => field.name.toLowerCase() === 'discord');
-  const applicantId = discordField?.value?.match(/<@!?(\\d{15,22})>/)?.[1] || null;
+  const applicantId = discordField?.value?.match(/<@!?([0-9]{15,22})>/)?.[1] || null;
   const ticketData = {
     id: channel.id,
     guildId,
