@@ -1,11 +1,22 @@
 import axios from 'axios';
-import { EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { isBotOwner } from '../../config/bot.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
 
 const WIRE_API_BASE = 'https://api.wire.mn/v1';
 const MAX_AMOUNT_MNT = 1_000_000_000;
+
+function createPaymentCheckRow(intentId, disabled = false, paid = false) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`wire_tax_check:${intentId}`)
+      .setLabel(paid ? 'Төлөгдсөн' : 'Төлбөр шалгах')
+      .setEmoji(paid ? '✅' : '💳')
+      .setStyle(paid ? ButtonStyle.Success : ButtonStyle.Primary)
+      .setDisabled(disabled),
+  );
+}
 
 function getStaffRoleIds() {
   return String(process.env.CRUXNOIR_STAFF_ROLE_IDS || process.env.DISCORD_STAFF_ROLE_ID || '')
@@ -151,7 +162,7 @@ export default {
         if (qrImage) embed.setImage(qrImage);
         embed.setFooter({ text: `Wire invoice · ${intentId}` });
 
-        await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
+        await InteractionHelper.safeEditReply(interaction, { embeds: [embed], components: [createPaymentCheckRow(intentId)] });
         return;
       }
 
@@ -166,7 +177,7 @@ export default {
             { name: 'Тайлбар', value: description, inline: true },
           )
           .setFooter({ text: `Wire invoice · ${intentId}` });
-        await interaction.editReply({ embeds: [embed] });
+        await interaction.editReply({ embeds: [embed], components: [createPaymentCheckRow(intentId)] });
         return;
       }
 
@@ -179,6 +190,7 @@ export default {
       });
       await InteractionHelper.safeEditReply(interaction, {
         content: `⚠️ Wire дээр нэхэмжлэл үүссэн боловч QR эсвэл төлбөрийн холбоос буцаасангүй. Төлбөр хийгдсэн гэсэн үг биш. Лавлах ID: \`${intentId}\``,
+        components: [createPaymentCheckRow(intentId)],
       });
       return;
     } catch (error) {
