@@ -831,96 +831,90 @@ export async function deleteTicket(channel, deleter, options = {}) {
       try {
         logger.debug('Starting ticket deletion process', {
           channelId: channel.id,
-          ticketId: ticketData.id
+          ticketId: ticketData.id,
         });
 
-        if (!options.skipTranscript) {
-          let attachment = null;
-          try {
-          attachment = await generateTranscript(channel);
-          if (attachment) {
-            logger.info('Transcript generated successfully, attempting to send', {
-              channelId: channel.id,
-              ticketNumber: ticketData.id
-            });
-          } else {
-            logger.warn('Transcript generation returned null', {
-              channelId: channel.id,
-              ticketNumber: ticketData.id
-            });
-          }
-        } catch (transcriptError) {
-          logger.error('Error during transcript generation', {
-            channelId: channel.id,
-            ticketNumber: ticketData.id,
-            error: transcriptError.message
-          });
-        }
-
-        if (attachment) {
-          try {
-            const guildConfig = await getGuildConfig(channel.client, channel.guild.id);
-            const transcriptChannelId = ticketData.panelId
-              ? (ticketData.transcriptChannelId || null)
-              : (guildConfig.ticketTranscriptChannelId || null);
-            if (!transcriptChannelId) {
-              logger.warn('No transcript channel configured, skipping transcript send', {
-                channelId: channel.id,
-                ticketNumber: ticketData.id
-              });
-            } else {
-              const transcriptChannel = await channel.client.channels.fetch(transcriptChannelId).catch(() => null);
-              
-              if (!transcriptChannel) {
-                logger.error('Could not fetch transcript channel', {
-                  channelId: channel.id,
-                  transcriptChannelId: guildConfig.ticketTranscriptChannelId
-                });
-              } else if (!transcriptChannel.isSendable()) {
-                logger.error('Transcript channel exists but is not sendable', {
-                  channelId: channel.id,
-                  transcriptChannelId: transcriptChannel.id
-                });
-              } else {
-                
-                const transcriptEmbed = buildStandardLogEmbed({
-                  color: 0x3498db,
-                  title: 'Ticket Transcript',
-                  description: [
-                    formatLogLine('Ticket', `#${ticketData.id}`),
-                    formatLogLine('Channel', `#${channel.name}`),
-                    formatLogLine('Generated', `<t:${Math.floor(Date.now() / 1000)}:F>`),
-                  ].join('\n'),
-                  footer: deleter?.username
-                    ? { text: `Deleted by ${deleter.username}`, iconURL: deleter.displayAvatarURL?.() }
-                    : undefined,
-                  timestamp: true,
-                });
-
-                await transcriptChannel.send({
-                  embeds: [transcriptEmbed],
-                  files: [attachment]
-                });
-
-                logger.info('✅ Transcript sent successfully', {
-                  channelId: channel.id,
-                  ticketNumber: ticketData.id,
-                  transcriptChannelId: transcriptChannel.id
-                });
-              }
-            }
-          } catch (sendError) {
-            logger.error('Failed to send transcript to channel:', {
-              channelId: channel.id,
-              ticketNumber: ticketData.id,
-              error: sendError.message
-            });
-          }
-        } else {
+        if (options.skipTranscript) {
           logger.info('Skipping ticket transcript by request', {
             channelId: channel.id,
             ticketNumber: ticketData.id,
           });
+        } else {
+          let attachment = null;
+          try {
+            attachment = await generateTranscript(channel);
+            if (attachment) {
+              logger.info('Transcript generated successfully, attempting to send', {
+                channelId: channel.id,
+                ticketNumber: ticketData.id,
+              });
+            } else {
+              logger.warn('Transcript generation returned null', {
+                channelId: channel.id,
+                ticketNumber: ticketData.id,
+              });
+            }
+          } catch (transcriptError) {
+            logger.error('Error during transcript generation', {
+              channelId: channel.id,
+              ticketNumber: ticketData.id,
+              error: transcriptError.message,
+            });
+          }
+
+          if (attachment) {
+            try {
+              const guildConfig = await getGuildConfig(channel.client, channel.guild.id);
+              const transcriptChannelId = ticketData.panelId
+                ? (ticketData.transcriptChannelId || null)
+                : (guildConfig.ticketTranscriptChannelId || null);
+              if (!transcriptChannelId) {
+                logger.warn('No transcript channel configured, skipping transcript send', {
+                  channelId: channel.id,
+                  ticketNumber: ticketData.id,
+                });
+              } else {
+                const transcriptChannel = await channel.client.channels.fetch(transcriptChannelId).catch(() => null);
+                if (!transcriptChannel) {
+                  logger.error('Could not fetch transcript channel', {
+                    channelId: channel.id,
+                    transcriptChannelId,
+                  });
+                } else if (!transcriptChannel.isSendable()) {
+                  logger.error('Transcript channel exists but is not sendable', {
+                    channelId: channel.id,
+                    transcriptChannelId: transcriptChannel.id,
+                  });
+                } else {
+                  const transcriptEmbed = buildStandardLogEmbed({
+                    color: 0x3498db,
+                    title: 'Ticket Transcript',
+                    description: [
+                      formatLogLine('Ticket', `#${ticketData.id}`),
+                      formatLogLine('Channel', `#${channel.name}`),
+                      formatLogLine('Generated', `<t:${Math.floor(Date.now() / 1000)}:F>`),
+                    ].join('\\n'),
+                    footer: deleter?.username
+                      ? { text: `Deleted by ${deleter.username}`, iconURL: deleter.displayAvatarURL?.() }
+                      : undefined,
+                    timestamp: true,
+                  });
+                  await transcriptChannel.send({ embeds: [transcriptEmbed], files: [attachment] });
+                  logger.info('✅ Transcript sent successfully', {
+                    channelId: channel.id,
+                    ticketNumber: ticketData.id,
+                    transcriptChannelId: transcriptChannel.id,
+                  });
+                }
+              }
+            } catch (sendError) {
+              logger.error('Failed to send transcript to channel:', {
+                channelId: channel.id,
+                ticketNumber: ticketData.id,
+                error: sendError.message,
+              });
+            }
+          }
         }
 
         try {
@@ -928,7 +922,7 @@ export async function deleteTicket(channel, deleter, options = {}) {
           logger.info('✅ Channel deleted', {
             channelId: channel.id,
             channelName: channel.name,
-            ticketNumber: ticketData.id
+            ticketNumber: ticketData.id,
           });
         } catch (deleteError) {
           logger.error('❌ Failed to delete ticket channel:', {
@@ -937,7 +931,7 @@ export async function deleteTicket(channel, deleter, options = {}) {
             ticketNumber: ticketData.id,
             errorMessage: deleteError.message,
             errorCode: deleteError.code,
-            errorName: deleteError.name
+            errorName: deleteError.name,
           });
         }
       } catch (error) {
@@ -947,7 +941,7 @@ export async function deleteTicket(channel, deleter, options = {}) {
           ticketNumber: ticketData?.id,
           errorMessage: error.message,
           errorName: error.name,
-          errorStack: error.stack
+          errorStack: error.stack,
         });
       }
     }, TICKET_DELETE_DELAY_MS);
