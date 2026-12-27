@@ -91,7 +91,7 @@ async function restoreLegacyRecruitmentTicket(interaction, client) {
   const privateEveryoneOverwrite = channel.permissionOverwrites?.cache?.get(guildId);
   const isPrivateRecruitmentChannel =
     signature.includes('recruitment') &&
-    /^ticket[-_ ]/i.test(channel.name || '') &&
+    /^(?:ticket|apply)[-_ ]/i.test(channel.name || '') &&
     privateEveryoneOverwrite?.deny?.has(PermissionFlagsBits.ViewChannel);
 
   if (!isPrivateRecruitmentChannel) return null;
