@@ -799,7 +799,7 @@ async function generateTranscript(channel) {
   }
 }
 
-export async function deleteTicket(channel, deleter) {
+export async function deleteTicket(channel, deleter, options = {}) {
   try {
     const ticketData = requireTicket(await getTicketData(channel.guild.id, channel.id), channel);
     
@@ -834,8 +834,9 @@ export async function deleteTicket(channel, deleter) {
           ticketId: ticketData.id
         });
 
-        let attachment = null;
-        try {
+        if (!options.skipTranscript) {
+          let attachment = null;
+          try {
           attachment = await generateTranscript(channel);
           if (attachment) {
             logger.info('Transcript generated successfully, attempting to send', {
@@ -915,6 +916,11 @@ export async function deleteTicket(channel, deleter) {
               error: sendError.message
             });
           }
+        } else {
+          logger.info('Skipping ticket transcript by request', {
+            channelId: channel.id,
+            ticketNumber: ticketData.id,
+          });
         }
 
         try {
