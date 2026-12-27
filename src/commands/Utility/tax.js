@@ -156,13 +156,26 @@ export default {
         return;
       }
 
-      throw new Error(`Wire returned unsupported next_action: ${action?.type || 'none'}`);
-    } catch (error) {
-      logger.error('Wire /tax command failed', {
+      const actionType = action?.type || 'none';
+      logger.error(`Wire /tax created invoice but returned unsupported next_action (${actionType})`, {
         userId: interaction.user?.id,
         guildId: interaction.guildId,
-        status: error.response?.status,
-        wireCode: error.response?.data?.error?.code || error.response?.data?.code,
+        intentId,
+        actionType,
+      });
+      await InteractionHelper.safeEditReply(interaction, {
+        content: `⚠️ Wire дээр нэхэмжлэл үүссэн боловч QR эсвэл төлбөрийн холбоос буцаасангүй. Төлбөр хийгдсэн гэсэн үг биш. Лавлах ID: \`${intentId}\``,
+      });
+      return;
+    } catch (error) {
+      const status = error.response?.status ?? null;
+      const wireCode = error.response?.data?.error?.code || error.response?.data?.code || null;
+      const wireMessage = error.response?.data?.error?.message || error.response?.data?.message || error.message;
+      logger.error(`Wire /tax command failed (status=${status ?? 'network'}, wireCode=${wireCode || error.code || 'none'}, reason=${String(wireMessage).replace(/\\s+/g, ' ').slice(0, 240)})`, {
+        userId: interaction.user?.id,
+        guildId: interaction.guildId,
+        status,
+        wireCode,
         error: error.message,
       });
       const safeMessage = wireErrorMessage(error);
