@@ -119,11 +119,17 @@ export default {
         },
       );
 
+      requestStage = 'render_payment_response';
       const intent = confirmed.data;
       const action = intent?.next_action;
       if (action?.type === 'qr' && (action.qr?.image_url || action.qr?.text)) {
-        const qrImage = action.qr.image_url ||
-          `https://quickchart.io/qr?size=420&margin=2&text=${encodeURIComponent(action.qr.text)}`;
+        const providerQrUrl = action.qr?.image_url;
+        const providerQrIsHttps = typeof providerQrUrl === 'string' && /^https:\\/\\//i.test(providerQrUrl);
+        const qrImage = providerQrIsHttps
+          ? providerQrUrl
+          : action.qr?.text
+            ? `https://quickchart.io/qr?size=420&margin=2&text=${encodeURIComponent(action.qr.text)}`
+            : null;
         const expiresAt = intent.expires_at
           ? `<t:${intent.expires_at}:F>`
           : 'Wire-ийн default хугацаа (1 цаг)';
@@ -135,9 +141,9 @@ export default {
             { name: 'Дүн', value: `${new Intl.NumberFormat('mn-MN').format(amount)} ₮`, inline: true },
             { name: 'Тайлбар', value: description, inline: true },
             { name: 'Төлөх хугацаа', value: expiresAt, inline: false },
-          )
-          .setImage(qrImage)
-          .setFooter({ text: `Wire invoice · ${intentId}` });
+          );
+        if (qrImage) embed.setImage(qrImage);
+        embed.setFooter({ text: `Wire invoice · ${intentId}` });
 
         await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
         return;
