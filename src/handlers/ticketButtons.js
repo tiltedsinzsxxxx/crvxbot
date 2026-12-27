@@ -89,9 +89,14 @@ async function restoreLegacyRecruitmentTicket(interaction, client) {
   const embed = interaction.message?.embeds?.[0];
   const signature = `${embed?.title || ''} ${embed?.footer?.text || ''}`.toLowerCase();
   const privateEveryoneOverwrite = channel.permissionOverwrites?.cache?.get(guildId);
+  const legacyButtonLabels = (interaction.message?.components || [])
+    .flatMap((row) => row.components || [])
+    .map((component) => String(component.label || '').toLowerCase());
+  const hasClaimAndCloseControls = legacyButtonLabels.some((label) => label === 'claim') &&
+    legacyButtonLabels.some((label) => label.includes('close'));
   const isPrivateRecruitmentChannel =
     signature.includes('recruitment') &&
-    /(?:ticket|recruit)/i.test(channel.name || '') &&
+    (/(?:ticket|recruit)/i.test(channel.name || '') || hasClaimAndCloseControls) &&
     privateEveryoneOverwrite?.deny?.has(PermissionFlagsBits.ViewChannel);
 
   if (!isPrivateRecruitmentChannel) return null;
