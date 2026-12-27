@@ -171,7 +171,7 @@ export default {
       const status = error.response?.status ?? null;
       const wireCode = error.response?.data?.error?.code || error.response?.data?.code || null;
       const wireMessage = error.response?.data?.error?.message || error.response?.data?.message || error.message;
-      logger.error(`Wire /tax command failed (status=${status ?? 'network'}, wireCode=${wireCode || error.code || 'none'}, reason=${String(wireMessage).replace(/\\s+/g, ' ').slice(0, 240)})`, {
+      logger.error(`Wire /tax command failed (status=${status ?? 'network'}, wireCode=${wireCode || error.code || 'none'}, reason=${String(wireMessage).replace(/\s+/g, ' ').slice(0, 240)})`, {
         userId: interaction.user?.id,
         guildId: interaction.guildId,
         status,
