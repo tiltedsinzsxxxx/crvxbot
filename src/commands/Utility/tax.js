@@ -124,7 +124,12 @@ export default {
       const action = intent?.next_action;
       if (action?.type === 'qr' && (action.qr?.image_url || action.qr?.text)) {
         const providerQrUrl = action.qr?.image_url;
-        const providerQrIsHttps = typeof providerQrUrl === 'string' && /^https:\\/\\//i.test(providerQrUrl);
+        let providerQrIsHttps = false;
+        try {
+          providerQrIsHttps = typeof providerQrUrl === 'string' && new URL(providerQrUrl).protocol === 'https:';
+        } catch {
+          providerQrIsHttps = false;
+        }
         const qrImage = providerQrIsHttps
           ? providerQrUrl
           : action.qr?.text
