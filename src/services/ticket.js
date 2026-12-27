@@ -893,7 +893,7 @@ export async function deleteTicket(channel, deleter, options = {}) {
                       formatLogLine('Ticket', `#${ticketData.id}`),
                       formatLogLine('Channel', `#${channel.name}`),
                       formatLogLine('Generated', `<t:${Math.floor(Date.now() / 1000)}:F>`),
-                    ].join('\\n'),
+                    ].join('\n'),
                     footer: deleter?.username
                       ? { text: `Deleted by ${deleter.username}`, iconURL: deleter.displayAvatarURL?.() }
                       : undefined,
