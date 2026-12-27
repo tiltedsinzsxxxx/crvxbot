@@ -83,7 +83,7 @@ export default {
       return;
     }
 
-    const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+    const deferred = await InteractionHelper.safeDefer(interaction);
     if (!deferred) return;
 
     let requestStage = 'create_payment_intent';
