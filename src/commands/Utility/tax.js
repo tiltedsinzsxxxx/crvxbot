@@ -56,7 +56,8 @@ export default {
       .setRequired(true)),
 
   async execute(interaction) {
-    if (!interaction.inGuild() || !isStaff(interaction)) {
+    const inGuild = typeof interaction.inGuild === 'function' ? interaction.inGuild() : Boolean(interaction.guildId);
+    if (!inGuild || !isStaff(interaction)) {
       await InteractionHelper.safeReply(interaction, {
         content: 'Энэ командыг зөвхөн staff ашиглана.',
         flags: MessageFlags.Ephemeral,
