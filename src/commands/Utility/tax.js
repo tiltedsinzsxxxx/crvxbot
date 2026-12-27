@@ -86,6 +86,7 @@ export default {
     const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
     if (!deferred) return;
 
+    let requestStage = 'create_payment_intent';
     try {
       const headers = {
         Authorization: `Bearer ${apiKey}`,
@@ -108,6 +109,7 @@ export default {
       const intentId = created.data?.id;
       if (!intentId) throw new Error('Wire did not return a payment intent id');
 
+      requestStage = 'confirm_payment_intent';
       const confirmed = await axios.post(
         `${WIRE_API_BASE}/payment_intents/${encodeURIComponent(intentId)}/confirm`,
         {},
@@ -170,8 +172,16 @@ export default {
     } catch (error) {
       const status = error.response?.status ?? null;
       const wireCode = error.response?.data?.error?.code || error.response?.data?.code || null;
+      const cause = error.cause || error;
+      const networkCauses = Array.isArray(cause.errors) ? cause.errors : Array.isArray(error.errors) ? error.errors : [];
+      const networkDetails = [
+        error.code && `code=${error.code}`,
+        cause !== error && cause.code && `causeCode=${cause.code}`,
+        ...networkCauses.map((item) => `${item.code || 'ERR'}:${item.message || 'unknown'}`),
+      ].filter(Boolean).join(' | ');
       const wireMessage = error.response?.data?.error?.message || error.response?.data?.message || error.message;
-      logger.error(`Wire /tax command failed (status=${status ?? 'network'}, wireCode=${wireCode || error.code || 'none'}, reason=${String(wireMessage).replace(/\s+/g, ' ').slice(0, 240)})`, {
+      const reason = `${String(wireMessage).replace(/\s+/g, ' ').slice(0, 160)}${networkDetails ? `; ${networkDetails}` : ''}`.slice(0, 240);
+      logger.error(`Wire /tax command failed (stage=${requestStage}, status=${status ?? 'network'}, wireCode=${wireCode || 'none'}, reason=${reason})`, {
         userId: interaction.user?.id,
         guildId: interaction.guildId,
         status,
