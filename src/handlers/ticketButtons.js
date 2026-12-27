@@ -311,7 +311,7 @@ const closeTicketHandler = {
       // its transcript and automatic channel deletion.
       const reason = 'Closed without a reason.';
       await closeTicket(interaction.channel, interaction.user, reason, { suppressClosedNotice: true });
-      await deleteTicket(interaction.channel, interaction.user, { skipTranscript: true });
+      await deleteTicket(interaction.channel, interaction.user);
 
       await interaction.editReply({
         embeds: [successEmbed('Ticket Closed', 'Ticket closed successfully. It will be automatically deleted after the transcript process.')],
