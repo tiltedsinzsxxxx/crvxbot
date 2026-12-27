@@ -335,7 +335,33 @@ export default {
           }
 
           const [customId, ...args] = interaction.customId.split(':');
-          const button = client.buttons.get(customId);
+          let button = client.buttons.get(customId);
+
+          if (!button) {
+            const normalizedId = customId.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const clickedComponent = interaction.message?.components
+              ?.flatMap((row) => row.components || [])
+              .find((component) => component.customId === interaction.customId);
+            const clickedLabel = String(interaction.component?.label || clickedComponent?.label || '').toLowerCase();
+            const looksLikeClaim = normalizedId.includes('claim') || clickedLabel === 'claim';
+            const looksLikeClose = normalizedId.includes('close') || clickedLabel.includes('close ticket');
+            const legacyTicketHandler = looksLikeClaim
+              ? 'ticket_claim'
+              : looksLikeClose
+                ? 'ticket_close'
+                : null;
+
+            if (legacyTicketHandler) {
+              button = client.buttons.get(legacyTicketHandler);
+              if (button) {
+                logger.info(`Mapped legacy ticket button ${customId} to ${legacyTicketHandler}`, {
+                  event: 'interaction.legacy_ticket_button',
+                  guildId: interaction.guildId,
+                  channelId: interaction.channelId,
+                });
+              }
+            }
+          }
 
           if (!button) {
             if (!interaction.customId.includes(':') || isCollectorManagedComponent(customId)) {
