@@ -2,6 +2,7 @@ import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, Attac
 import { createEmbed, successEmbed } from '../utils/embeds.js';
 import { createTicket, closeTicket, deleteTicket, claimTicket, updateTicketPriority } from '../services/ticket.js';
 import { getGuildConfig } from '../services/config/guildConfig.js';
+import { getTicketData, saveTicketData } from '../utils/database.js';
 import { logTicketEvent } from '../utils/ticket/ticketLogging.js';
 import { logger } from '../utils/logger.js';
 import { InteractionHelper } from '../utils/interactionHelper.js';
@@ -77,6 +78,51 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
   }
 
   return context;
+}
+
+async function restoreLegacyRecruitmentTicket(interaction, client) {
+  const guildId = interaction.guildId;
+  const channel = interaction.channel;
+  const existing = await getTicketData(guildId, channel.id);
+  if (existing) return existing;
+
+  const embed = interaction.message?.embeds?.[0];
+  const signature = `${embed?.title || ''} ${embed?.footer?.text || ''}`.toLowerCase();
+  const privateEveryoneOverwrite = channel.permissionOverwrites?.cache?.get(guildId);
+  const isPrivateRecruitmentChannel =
+    signature.includes('recruitment') &&
+    /(?:ticket|recruit)/i.test(channel.name || '') &&
+    privateEveryoneOverwrite?.deny?.has(PermissionFlagsBits.ViewChannel);
+
+  if (!isPrivateRecruitmentChannel) return null;
+
+  const config = await getGuildConfig(client, guildId);
+  const staffRoleIds = [
+    ...(Array.isArray(config.ticketStaffRoleIds) ? config.ticketStaffRoleIds : []),
+    config.ticketStaffRoleId,
+  ].filter(Boolean);
+  const isStaff = interaction.member?.permissions?.has(PermissionFlagsBits.ManageChannels) ||
+    staffRoleIds.some((roleId) => interaction.member?.roles?.cache?.has(roleId));
+  if (!isStaff) return null;
+
+  const discordField = embed.fields?.find((field) => field.name.toLowerCase() === 'discord');
+  const applicantId = discordField?.value?.match(/<@!?(\\d{15,22})>/)?.[1] || null;
+  const ticketData = {
+    id: channel.id,
+    guildId,
+    userId: applicantId,
+    createdAt: interaction.message.createdAt?.toISOString?.() || channel.createdAt?.toISOString?.() || new Date().toISOString(),
+    status: 'open',
+    claimedBy: null,
+    priority: 'none',
+    reason: 'Legacy CRUXNOIR Recruitment ticket',
+    staffRoleId: staffRoleIds[0] || null,
+    staffRoleIds,
+  };
+
+  await saveTicketData(guildId, channel.id, ticketData);
+  logger.warn('Restored legacy CRUXNOIR Recruitment ticket metadata', { guildId, channelId: channel.id });
+  return ticketData;
 }
 
 async function ensureTicketPermission(interaction, client, actionLabel, options = {}) {
@@ -255,6 +301,7 @@ const closeTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
+      await restoreLegacyRecruitmentTicket(interaction, client);
       await assertTicketPermission(interaction, client, 'close this ticket', { allowTicketCreator: true }, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
@@ -313,6 +360,7 @@ const claimTicketHandler = {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
+      await restoreLegacyRecruitmentTicket(interaction, client);
       await assertTicketPermission(interaction, client, 'claim tickets', {}, 2000);
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
