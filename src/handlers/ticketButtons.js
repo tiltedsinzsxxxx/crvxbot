@@ -310,7 +310,7 @@ const closeTicketHandler = {
       // Closing no longer requires a reason. Close the ticket, then queue
       // its transcript and automatic channel deletion.
       const reason = 'Closed without a reason.';
-      await closeTicket(interaction.channel, interaction.user, reason);
+      await closeTicket(interaction.channel, interaction.user, reason, { suppressClosedNotice: true });
       await deleteTicket(interaction.channel, interaction.user);
 
       await interaction.editReply({
