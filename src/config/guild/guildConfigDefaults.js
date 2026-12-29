@@ -15,7 +15,7 @@ export const GUILD_CONFIG_DEFAULTS = {
     autoResponses: [],
     autoResponsesEnabled: true,
     honeypotChannelId: null,
-    linkFilterEnabled: false,
+    linkFilterEnabled: true,
     linkFilterAllowedRoleIds: ['1572043220744143018'],
     linkFilterAllowedDomains: ['cruxnoir.xyz'],
 };
