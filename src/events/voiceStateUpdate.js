@@ -209,6 +209,10 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                             allow: ['ViewChannel', 'Connect', 'Speak', 'PrioritySpeaker', 'MoveMembers']
                         },
                         {
+                            id: client.user.id,
+                            allow: ['ViewChannel', 'Connect', 'SendMessages', 'ReadMessageHistory']
+                        },
+                        {
                             id: guild.id,
                             allow: ['Connect', 'Speak']
                         }
@@ -290,6 +294,11 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                     }));
 
                     await channel.setName(newChannelName);
+                }
+
+                if (tempChannelInfo.controlMessageId) {
+                    const controlMessage = await channel.messages.fetch(tempChannelInfo.controlMessageId).catch(() => null);
+                    if (controlMessage) await controlMessage.edit(buildTempVoicePanel(channel, newOwnerId)).catch(() => {});
                 }
 
                 logger.info(`Transferred ownership of temporary channel ${channel.id} to user ${newOwnerId}`);
