@@ -9,6 +9,7 @@ import {
 import { sanitizeInput } from '../utils/validation.js';
 import { logger } from '../utils/logger.js';
 import { handleMusicVoiceState } from '../services/music/musicVoiceState.js';
+import { buildTempVoicePanel } from '../utils/tempVoicePanel.js';
 
 const channelCreationCooldown = new Map();
 const VOICE_CREATE_COOLDOWN_MS = 2000;
@@ -205,7 +206,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                     permissionOverwrites: [
                         {
                             id: member.id,
-                            allow: ['Connect', 'Speak', 'PrioritySpeaker', 'MoveMembers']
+                            allow: ['ViewChannel', 'Connect', 'Speak', 'PrioritySpeaker', 'MoveMembers']
                         },
                         {
                             id: guild.id,
@@ -224,29 +225,8 @@ userLimit: userLimit === 0 ? undefined : userLimit,
 
                 logger.info(`Created temporary voice channel ${tempChannel.name} (${tempChannel.id}) for user ${member.user.tag} in guild ${guild.name} with user limit ${userLimit}`);
 
-                // The voice channel's built-in Chat is the control panel location.
-                const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = await import('discord.js');
-                const panel = new EmbedBuilder()
-                    .setColor(0x5865F2)
-                    .setTitle('🎛️ Voice удирдлага')
-                    .setDescription(`Эзэн: <@${member.id}>\\n\\n🔓 Нээлттэй · 👁️ Харагдана · 👥 ${userLimit === 0 ? 'Хязгааргүй' : userLimit}`)
-                    .addFields({ name: 'Удирдлага', value: 'Зөвхөн эзэн удирдана. Эзэн гарвал эзэмшил автоматаар шилжинэ. Хүнгүй болмогц voice устна.' });
-                const row1 = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId(`tempvc:lock:${tempChannel.id}`).setLabel('🔒 Түгжих').setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`tempvc:unlock:${tempChannel.id}`).setLabel('🔓 Нээх').setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`tempvc:hide:${tempChannel.id}`).setLabel('🙈 Нуух').setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`tempvc:show:${tempChannel.id}`).setLabel('👁️ Харуулах').setStyle(ButtonStyle.Secondary)
-                );
-                const row2 = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId(`tempvc:rename:${tempChannel.id}`).setLabel('✏️ Нэр солих').setStyle(ButtonStyle.Primary),
-                    new ButtonBuilder().setCustomId(`tempvc:limit:${tempChannel.id}`).setLabel('👥 Хүний тоо').setStyle(ButtonStyle.Primary),
-                    new ButtonBuilder().setCustomId(`tempvc:transfer:${tempChannel.id}`).setLabel('👑 Эзэн болох').setStyle(ButtonStyle.Success),
-                    new ButtonBuilder().setCustomId(`tempvc:kick:${tempChannel.id}`).setLabel('🚫 Хүн гаргах').setStyle(ButtonStyle.Danger)
-                );
-                const row3 = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId(`tempvc:add:${tempChannel.id}`).setLabel('✅ Хүн оруулах').setStyle(ButtonStyle.Success)
-                );
-                const panelMessage = await tempChannel.send({ embeds: [panel], components: [row1, row2, row3] }).catch(error => {
+                // Post the owner controls in the text chat attached to this voice lounge.
+                const panelMessage = await tempChannel.send(buildTempVoicePanel(tempChannel, member.id)).catch(error => {
                     logger.warn(`Could not post TempVC controls in voice chat ${tempChannel.id}: ${error.message}`);
                     return null;
                 });
@@ -365,3 +345,4 @@ function trimCooldownMapIfNeeded() {
         channelCreationCooldown.delete(entries[index][0]);
     }
 }
+
