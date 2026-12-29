@@ -41,7 +41,11 @@ export default {
       const config = await getJoinToCreateConfig(client, interaction.guildId);
       config.temporaryChannels[channelId].ownerId = next.id;
       await saveJoinToCreateConfig(client, interaction.guildId, config);
-      await channel.permissionOverwrites.edit(next.id, { Connect: true, Speak: true, MoveMembers: true });
+      await channel.permissionOverwrites.edit(next.id, { ViewChannel: true, Connect: true, Speak: true, MoveMembers: true });
+      if (info.controlMessageId) {
+        const panelMessage = await channel.messages.fetch(info.controlMessageId).catch(() => null);
+        if (panelMessage) await panelMessage.edit(buildTempVoicePanel(channel, next.id)).catch(() => {});
+      }
       await interaction.reply({ content: `👑 Эзэмшигчийг <@${next.id}> болголоо.`, flags: MessageFlags.Ephemeral });
       return;
     } else {
