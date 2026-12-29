@@ -13,7 +13,7 @@ const DISABLED_COMMAND_NAMES = new Set([
     'app-admin', 'apply', 'report', 'serverinfo', 'todo', 'wipedata',
     'weather', 'baseconvert', 'calculate', 'countdown', 'poll',
     'randomuser', 'shorten', 'time', 'unixtime', 'search',
-    'jointocreate', 'count', 'fight', 'flip', 'roll',
+    'count', 'fight', 'flip', 'roll',
 ]);
 
 // Keep these feature implementations and data intact, but do not publish
