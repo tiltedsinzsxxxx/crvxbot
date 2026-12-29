@@ -1,13 +1,24 @@
-import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { cruxnoirConfig } from '../../config/fragmn.js';
+
+const WEBSITE_URL = 'https://cruxnoir.xyz';
 
 function buildWebsiteEmbed() {
   return new EmbedBuilder()
     .setColor(cruxnoirConfig.accentColor)
-    .setTitle('🌐 CruxNoir')
-    .setDescription('CruxNoir community-ийн танилцуулга. Вебсайт болон invite холбоосууд шинэчлэгдэж байна.')
+    .setTitle('🌐 CRUXNOIR')
+    .setDescription(`CRUXNOIR-ийн албан ёсны вэбсайт\n${WEBSITE_URL}`)
     .setFooter({ text: 'CruxNoir' })
     .setTimestamp();
+}
+
+function buildWebsiteComponents() {
+  return [new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setLabel('Вэбсайт нээх')
+      .setStyle(ButtonStyle.Link)
+      .setURL(WEBSITE_URL),
+  )];
 }
 
 export default {
@@ -18,6 +29,7 @@ export default {
   async prefixExecute(interaction) {
     return interaction.reply({
       embeds: [buildWebsiteEmbed()],
+      components: buildWebsiteComponents(),
       allowedMentions: { parse: [] },
     });
   },
@@ -32,7 +44,9 @@ export default {
 
     return interaction.reply({
       embeds: [buildWebsiteEmbed()],
+      components: buildWebsiteComponents(),
       allowedMentions: { parse: [] },
     });
   },
 };
+
