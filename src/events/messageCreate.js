@@ -34,6 +34,9 @@ export default {
         return;
       }
 
+      const linkFilterProcessed = await handleLinkFilter(message, client);
+      if (linkFilterProcessed) return;
+
       const autoResponseSent = await handleAutoResponse(message, client);
       if (autoResponseSent) return;
 
@@ -44,6 +47,63 @@ export default {
     }
   }
 };
+
+
+const LINK_PATTERN = /(?:https?:\/\/|www\.)[^\s<>()]+|(?<![\w@])(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s<>()]*)?/giu;
+
+function extractLinks(content) {
+  return [...String(content || '').matchAll(LINK_PATTERN)]
+    .map(([match]) => match.replace(/[.,!?;:]+$/g, ''))
+    .filter(Boolean);
+}
+
+function getLinkHostname(link) {
+  try {
+    const normalized = /^https?:\/\//i.test(link) ? link : `https://${link}`;
+    return new URL(normalized).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+async function handleLinkFilter(message, client) {
+  const links = extractLinks(message.content);
+  if (!links.length) return false;
+
+  try {
+    const config = await getGuildConfig(client, message.guild.id);
+    if (!config.linkFilterEnabled) return false;
+
+    const allowedRoleIds = Array.isArray(config.linkFilterAllowedRoleIds)
+      ? config.linkFilterAllowedRoleIds
+      : [];
+    const allowedDomains = Array.isArray(config.linkFilterAllowedDomains)
+      ? config.linkFilterAllowedDomains.map((domain) => String(domain).toLowerCase().replace(/^www\./, ''))
+      : [];
+    const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
+    const hasAllowedRole = Boolean(member && allowedRoleIds.some((roleId) => member.roles.cache.has(roleId)));
+    const allLinksAllowed = links.every((link) => {
+      const hostname = getLinkHostname(link);
+      return hostname && allowedDomains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+    });
+
+    if (hasAllowedRole && allLinksAllowed) return false;
+
+    await message.delete();
+    const warning = await message.channel.send({
+      content: `⛔ <@${message.author.id}> Link нийтлэхэд зөвшөөрөгдсөн role шаардлагатай бөгөөд зөвхөн зөвшөөрсөн домэйн ашиглана: ${allowedDomains.map((domain) => `\`${domain}\``).join(', ') || 'одоогоор байхгүй'}.`,
+      allowedMentions: { users: [message.author.id], roles: [], parse: [] },
+    }).catch((error) => {
+      logger.warn('Could not send link filter warning:', error);
+      return null;
+    });
+    if (warning) setTimeout(() => warning.delete().catch(() => {}), 8000);
+    return true;
+  } catch (error) {
+    logger.error('Error handling link filter:', error);
+    return false;
+  }
+}
 
 
 async function handleAutoResponse(message, client) {
@@ -327,3 +387,4 @@ async function refreshHoneypotStickyMessage(message, client, config) {
     logger.error('Failed to refresh honeypot sticky message:', error);
   }
 }
+
